@@ -1,0 +1,201 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\begin{document}
+
+\title{Classificação de Emoções em Texto: Abordagens Supervisionada e Zero-Shot}
+\author{Calvin Fernando Manhique Comolo}
+\institute{Departamento de Engenharia Informática\\
+Universidade de Coimbra\\
+\email{uc2021243519@student.uc.pt}}
+\maketitle
+
+\begin{abstract}
+A classificação automática de emoções em texto é uma tarefa relevante no Processamento de Linguagem Natural (PLN), com aplicações em análise de sentimentos, agentes conversacionais e monitorização de redes sociais. Neste trabalho são exploradas duas abordagens distintas para a classificação de emoções: uma abordagem supervisionada baseada em embeddings semânticos e classificadores leves, e uma abordagem zero-shot baseada em modelos de Natural Language Inference (NLI). As experiências realizadas no dataset Emotion demonstram que os métodos supervisionados superam significativamente a abordagem zero-shot em termos de accuracy e macro-F1, embora esta última ofereça maior flexibilidade por não requerer dados rotulados para treino.
+\keywords{Classificação de Emoções \and Sentence Embeddings \and Zero-Shot Learning \and Natural Language Inference}
+\end{abstract}
+
+%--------------------------------------------------------
+
+\section{Introdução}
+
+A deteção automática de emoções em texto tem vindo a assumir um papel central em diversas aplicações de Processamento de Linguagem Natural (PLN), incluindo análise de sentimentos, sistemas de recomendação e interação humano-computador. Tradicionalmente, esta tarefa tem sido abordada através de métodos supervisionados, recorrendo a modelos lineares treinados sobre representações vetoriais do texto.
+
+Com o avanço dos modelos de linguagem baseados em transformers, tornou-se possível extrair embeddings semânticos densos e contextuais, que capturam relações complexas entre palavras e frases. Paralelamente, modelos baseados em Natural Language Inference (NLI) permitem realizar classificação zero-shot, dispensando treino específico para a tarefa.
+
+Neste trabalho é realizada uma comparação sistemática entre abordagens supervisionadas e zero-shot para a classificação de emoções, analisando o impacto dos modelos utilizados, dos classificadores e das hipóteses textuais formuladas.
+
+%--------------------------------------------------------
+
+\section{Dataset}
+
+As experiências foram realizadas utilizando o dataset \textit{Emotion}, disponibilizado pela plataforma HuggingFace. Este dataset é composto por frases curtas em inglês, anotadas com uma de seis emoções: \textit{anger}, \textit{fear}, \textit{joy}, \textit{love}, \textit{sadness} e \textit{surprise}.
+
+O dataset encontra-se dividido em conjuntos de treino, validação e teste. Observa-se um desbalanceamento entre as classes, o que motiva a utilização da métrica Macro-F1, para além da accuracy.
+
+%--------------------------------------------------------
+
+\section{Metodologia}
+
+\subsection{Abordagem Supervisionada}
+
+A abordagem supervisionada segue um pipeline em duas fases. Primeiro, são geradas embeddings semânticas ao nível da frase utilizando modelos Sentence Transformers pré-treinados. Posteriormente, essas embeddings são utilizadas como entrada para classificadores supervisionados.
+
+Foram avaliados três modelos de embeddings:
+\begin{itemize}
+    \item \texttt{all-MiniLM-L6-v2}
+    \item \texttt{all-mpnet-base-v2}
+    \item \texttt{all-distilroberta-v1}
+\end{itemize}
+
+Como classificadores, foram comparados:
+\begin{itemize}
+    \item uma Rede Neural Artificial (ANN) com uma camada escondida;
+    \item um modelo de Logistic Regression (LR), utilizado como baseline linear.
+\end{itemize}
+
+\subsection{Abordagem Zero-Shot com NLI}
+
+Na abordagem zero-shot, a classificação é realizada recorrendo a modelos de Natural Language Inference, formulando cada emoção como uma hipótese textual. Foram testados dois templates:
+
+\begin{itemize}
+    \item \textit{``This text expresses \{emotion\}.''}
+    \item \textit{``The emotion of this sentence is \{emotion\}.''}
+\end{itemize}
+
+O modelo seleciona a emoção cuja hipótese apresenta maior probabilidade de entailment.
+
+Foram avaliados os seguintes modelos NLI:
+\begin{itemize}
+    \item \texttt{facebook/bart-large-mnli}
+    \item \texttt{roberta-large-mnli}
+\end{itemize}
+
+%--------------------------------------------------------
+
+\section{Métricas de Avaliação}
+
+A avaliação foi realizada utilizando:
+\begin{itemize}
+    \item \textbf{Accuracy}
+    \item \textbf{Macro-F1}
+\end{itemize}
+
+A Macro-F1 é particularmente relevante devido ao desbalanceamento das classes.
+
+%--------------------------------------------------------
+
+\section{Resultados Experimentais}
+
+\subsection{Resultados Supervisionados}
+
+\begin{table}[h]
+\centering
+\caption{Resultados da classificação supervisionada}
+\label{tab:supervisionado}
+\begin{tabular}{lcc}
+\toprule
+Modelo & Accuracy & Macro-F1 \\
+\midrule
+MiniLM + ANN & \textbf{0.7245} & \textbf{0.6508} \\
+MPNet + ANN & 0.7055 & 0.6234 \\
+DistilRoBERTa + ANN & 0.7225 & 0.6317 \\
+MiniLM + LR & 0.6860 & 0.5924 \\
+MPNet + LR & 0.6765 & 0.5636 \\
+DistilRoBERTa + LR & 0.7015 & 0.5898 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparação ANN vs Logistic Regression}
+
+Os resultados demonstram que o classificador ANN supera consistentemente a Logistic Regression em todos os modelos de embeddings. Esta diferença pode ser atribuída à capacidade do ANN de introduzir não-linearidades, permitindo explorar relações mais complexas entre dimensões das embeddings.
+
+Adicionalmente, o ANN apresenta valores de Macro-F1 superiores, indicando melhor desempenho nas classes minoritárias. A Logistic Regression, apesar de eficiente e simples, apresenta limitações na modelação de fronteiras de decisão não lineares.
+
+\subsection{Análise das Matrizes de Confusão (Supervisionado)}
+
+A Figura~\ref{fig:cm_sup} apresenta a matriz de confusão do modelo MiniLM + ANN.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.75\textwidth]{results_figures/sentence-transformers_all-MiniLM-L6-v2_ANN_cm.png}
+\caption{Matriz de confusão do modelo MiniLM + ANN.}
+\label{fig:cm_sup}
+\end{figure}
+
+As matrizes de confusão dos diferentes modelos supervisionados apresentam padrões muito semelhantes. Esta semelhança deve-se ao facto de todos os modelos operarem sobre o mesmo dataset e capturarem relações semânticas similares, resultando em erros recorrentes entre emoções semanticamente próximas, como \textit{anger} e \textit{sadness}, ou \textit{fear} e \textit{surprise}. Assim, as diferenças entre modelos refletem-se sobretudo em métricas globais, e não em alterações estruturais profundas nos padrões de erro. As classes \textit{joy} e \textit{sadness} são as
+mais corretamente classifcadas, refletindo a sua maior representatividade e distinção semântica.
+
+%--------------------------------------------------------
+
+\subsection{Resultados Zero-Shot}
+
+\begin{table}[h]
+\centering
+\caption{Resultados da classificação zero-shot}
+\label{tab:zeroshot}
+\begin{tabular}{lcc}
+\toprule
+Modelo & Accuracy & Macro-F1 \\
+\midrule
+BART-large-MNLI & 0.4660 & 0.4333 \\
+RoBERTa-large-MNLI & \textbf{0.4865} & \textbf{0.4205} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Análise das Hipóteses Zero-Shot}
+
+As Figuras~\ref{fig:zs1} e~\ref{fig:zs2} apresentam as matrizes de confusão obtidas com os dois templates de hipótese.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\textwidth]{confusion_matrices/facebook_bart-large-mnli_This_text_expresses_{}.png}
+\includegraphics[width=0.48\textwidth]{confusion_matrices/facebook_bart-large-mnli_The_emotion_of_this_sentence_is_{}.png}
+\caption{Matrizes de confusão zero-shot com diferentes hipóteses textuais.}
+\label{fig:zs1}
+\end{figure}
+
+Os resultados mostram que ambos os templates conduzem a matrizes de confusão muito semelhantes. Tal comportamento indica que os modelos NLI são relativamente robustos a pequenas reformulações linguísticas da hipótese, desde que o significado semântico central seja preservado. A formulação \textit{``The emotion of this sentence is \{emotion\}''} apresenta ser ligeiramente pior em alguns casos, possivelmente por estabelecer uma relação mais explícita entre o texto e o conceito de emoção.
+
+%--------------------------------------------------------
+
+\section{Descrição do Experimento e Parâmetros}
+
+O classificador ANN foi treinado durante 15 épocas, utilizando batch size de 64 e taxa de aprendizagem de $10^{-3}$. O número de épocas foi mantido relativamente baixo, uma vez que os classificadores treinados sobre embeddings pré-treinados convergem rapidamente. Observou-se que o desempenho de validação estabiliza após poucas épocas, tornando iterações adicionais computacionalmente ineficientes e potencialmente propensas a sobreajuste.
+
+A Tabela~\ref{tab:params} resume os parâmetros principais utilizados nos experimentos.
+
+\begin{table}[h]
+\centering
+\caption{Parâmetros dos experimentos}
+\label{tab:params}
+\begin{tabular}{lc}
+\toprule
+Parâmetro & Valor \\
+\midrule
+Batch size (embeddings) & 64 \\
+Batch size (treino ANN) & 64 \\
+Épocas (ANN) & 15 \\
+Learning rate (ANN) & 0.001 \\
+Classificadores & ANN, Logistic Regression \\
+Modelos de embeddings & MiniLM, MPNet, DistilRoBERTa \\
+Modelos NLI & BART-large-MNLI, RoBERTa-large-MNLI \\
+Hipóteses Zero-Shot & ``This text expresses \{emotion\}.'' \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Conclusão}
+
+Este trabalho apresentou uma comparação entre abordagens supervisionadas e zero-shot para a classificação de emoções em texto. Os resultados confirmam a superioridade dos métodos supervisionados quando dados rotulados estão disponíveis, com destaque para o classificador ANN combinado com embeddings MiniLM.
+
+A abordagem zero-shot, embora apresente desempenho inferior, demonstra potencial em cenários de escassez de dados, sendo sensível à formulação das hipóteses textuais.
+
+\end{document}

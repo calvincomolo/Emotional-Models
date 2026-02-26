@@ -1,0 +1,7 @@
+Model,Accuracy,Macro-F1
+sentence-transformers/all-MiniLM-L6-v2 (ANN),0.7245,0.6508237964845569
+sentence-transformers/all-MiniLM-L6-v2 (LR),0.686,0.5923730374989812
+sentence-transformers/all-mpnet-base-v2 (ANN),0.7055,0.6233973657261707
+sentence-transformers/all-mpnet-base-v2 (LR),0.6765,0.5636253353899424
+sentence-transformers/all-distilroberta-v1 (ANN),0.7225,0.631692333260912
+sentence-transformers/all-distilroberta-v1 (LR),0.7015,0.5898488250962197
